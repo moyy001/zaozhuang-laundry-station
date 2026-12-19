@@ -1,42 +1,80 @@
-# 洗衣小站 · Android · 开源版 1.0.3
+# 洗衣小站
 
-海乐生活第三方只读客户端，基于 [xm2284/jsnu-laundry-radar](https://github.com/xm2284/jsnu-laundry-radar/tree/4e0b3e603f2b00f60d57cf66511adbf04623b407) 修改。保留原 MIT 许可证及应用内许可入口。与校方、海乐生活没有隶属或合作关系。请遵守平台使用规则。本应用不创建订单、不收款、不启动洗衣机。
+![洗衣小站 · 校园洗衣机状态看板](docs/media/station-header.svg)
 
-## 安装与使用
+**出门洗衣前，先看一眼 2 号楼有没有空位。** 洗衣小站是为枣庄科技职业学院定制的 Android 应用：打开就是本校洗衣机列表，不必先开定位。2 号楼排在最前，机号按 **01 → 05** 固定排列；即使机器从空闲变成使用中，也不用重新找它。
 
-1. 从源码构建并安装 APK（Android 8.0 及以上，包名 app.laundry.station，与原版独立）。新安装直接显示枣庄科技职业学院（海乐点位 512，全部楼层），无需定位。覆盖升级保留已有有效点位及当前选择；没有有效点位时才用学校默认值。
-2. 如需更换点位，在「设置 → 监控点位 → 添加洗衣房」内点「查找附近洗衣房」，可只授予这一次大致位置。选择目标楼栋；首次建议楼层留空，避免漏掉未标注楼层的机器。
-3. 不想授权或搜索不到时，选「手动输入校区坐标」，按经度、纬度填写；已知海乐洗衣房点位编号时，选「按编号」，填写 positionId（不是设备号或订单号）、自定义名称和可选楼层。也保留江苏师大原版楼栋列表作为手动选项。
-4. 选好后自动保存。首页点「切换点位」切换已存洗衣房；在「设置 → 监控点位 → 添加洗衣房」新增或替换。使用提醒功能请允许通知，系统省电限制可能延迟提醒。
-5. 枣庄科技职业学院默认只查洗衣机类别 00，逐页读取设备；首页默认「全部」：先显示2号楼，楼内按机号自然升序；其余按楼号、机号自然升序。状态变化不会重排；点「使用中」可只看平台报告正在运行（state=2）的洗衣机，仍保持此顺序。「已用」是个人追踪，不表示平台的运行状态。查询失败请先检查网络、海乐生活中是否可见该点位和楼层筛选条件。校区是否可用取决于平台实际返回，不能通过本地测试保证。洗衣前以海乐生活为准。
+Android 8.0+ · Kotlin / Jetpack Compose · [MIT 许可证](LICENSE) · [English overview](README_EN.md)
 
-## 支付宝入口（默认关闭）
+[看界面](#preview) · [日常使用](#usage) · [构建与安装](#build) · [配置支付宝入口](#handoff)
 
-公开源码不含学校机器的真实设备编号、IMEI、二维码、原始照片或签名密钥。未配置时可以查看设备状态，空闲卡沿用「去海乐」。切勿根据照片顺序、现场摆放或机身手写数字推断机号；逐台扫码，在服务方的「设备信息」页核对营业点、机名和设备编号。只配置有权使用且已经核对的设备，编号有冲突时不要支付。
+<a name="preview"></a>
+## 同一栋楼，两种看法
 
-1. 复制 `local-devices.example.properties` 为项目根目录下的 `local-devices.properties`，每行填写一台已核实的 `01=设备UUID`（支持 01–05）。不要填 IMEI。
-2. 安装 Python 依赖 `python -m pip install "qrcode[pil]"`，运行 `python tools/configure_devices.py`，然后构建 APK。真实配置和生成的二维码资源已在 .gitignore 中排除；自建的 APK 会包含这些资源，请勿当作无设备数据的公开包分发。
-3. 只有枣庄科技职业学院（点位 512）2 号楼已配置且空闲的洗衣机才显示「去支付宝洗衣」。确认机号后再打开支付宝。如果没有进入设备页，请使用支付宝扫机身码。是否下单和付款由用户在官方页面决定。
+| 全部：找你要用的那台 | 使用中：看哪些还在洗 |
+| :---: | :---: |
+| [<img src="docs/media/dashboard.png" width="285" alt="全部列表中，2 号楼 01 到 05 排在其他楼栋之前">](docs/media/dashboard.png) | [<img src="docs/media/running.png" width="285" alt="使用中筛选，只保留正在运行的设备及其预计洗完时间">](docs/media/running.png) |
 
-## 隐私和功能
+*点击图片可放大。两张图来自 1.0.2 的 Android 模拟器，用于展示列表和筛选；台数、状态和时间仅代表截图当时。*
 
-主动查找附近时才申请前台大致位置；仅向海乐发送当次大致位置或手填坐标，不在本地存储搜索坐标。手动按编号不需要定位。选点后按编号和楼层查询设备；收藏、使用偏好和统计保存在本机。移除原版华为 AGC、友盟统计和第三方推送，不需要平台账号、手机号、密钥或登录令牌。保留本地空闲提醒、取衣追踪和两个桌面组件。
+<a name="usage"></a>
+## 从找空位到取衣
 
-## 开发
+| 你想做什么 | 在应用里怎么做 |
+| --- | --- |
+| **看看现在能不能洗** | 首页默认是「全部」。先看 2 号楼各机的状态；只想找可直接用的机器，就点「空闲」。看状态时留意「更新于」的时间。 |
+| **等一台腾出来** | 在首页点「蹲守空位」，允许通知。不用一直盯着列表；蹲守时长和提醒选项可在设置里调整。 |
+| **记住自己用的是哪台** | 在对应的运行卡片上点「标记已用」。「使用中」看的是平台报告的所有运行机器，**「已用」只看你自己标记的机器**，不是订单列表。蹲守期间可开启洗完提醒。 |
+| **不打开 App 看进度** | 在桌面小组件里添加「洗衣小站卡片」看当前点位的空闲/可约概况，或添加「洗衣中追踪」看已标记机器的倒计时。 |
 
-使用 JDK 21、Android SDK 36（Build Tools 36.0.0）、Gradle 8.14.3。初次同步需要访问 Google Maven、Maven Central 和 Gradle 分发站点。Android Studio 打开包含 settings.gradle.kts 的目录。Windows：
+**不在默认校区？** 打开「设置 → 监控点位 → 添加洗衣房」。可以用一次大致定位查附近，也可以不授予定位，手填校区坐标（**经度在前、纬度在后**）或在「按编号」里输入洗衣房点位编号。这个编号不是机器的设备编号。不确定楼层时先留空；已保存的点位在升级后会保留。
 
-    gradlew.bat :app:assembleDebug
-    gradlew.bat -PlocalUnitOnly=true :app:testReleaseUnitTest
-    gradlew.bat :app:assembleRelease
+<a name="build"></a>
+## 构建与安装
 
-Linux/macOS 用 ./gradlew 替代 gradlew.bat。默认包含 src/robolectric 下的扩展 UI 测试；localUnitOnly 仅使用 src/test 下的纯 JVM 和本机回环模拟接口测试。源码不包含签名私钥。发布版本需要自行签名，覆盖安装须使用同一私钥并提高 versionCode。
+在装有 **JDK 21、Android SDK 36、Build Tools 36.0.0** 的电脑上克隆项目。仓库自带 Gradle Wrapper，不必单独安装 Gradle。第一次构建需要联网下载依赖。
 
-核心修改：
-- app/build.gradle.kts：独立 applicationId；原 Kotlin namespace 不变。
-- data/prefs/PrefsStore.kt：watchPoints 默认使用枣庄科技职业学院；WatchPoint.positionId = 0 只表示未选择，不能发起设备查询。
-- MainActivity.kt、ui/StationPicker.kt：学校首页、自选点位、可选粗略定位、坐标查询、编号与楼层校验。
-- data/LaundryRepository.kt、viewmodel/LaundryViewModel.kt：未选点不请求、切换快照失效、网络错误提示和缓存回退。
-- 设置 → 关于：使用指南与 MIT 许可。LICENSE 与应用内 assets/LICENSE 均保留原文。
+```sh
+git clone https://github.com/moyy001/zaozhuang-laundry-station.git
+cd zaozhuang-laundry-station
+```
 
-本地验证覆盖打包签名、模拟器离线交互和模拟接口，不代表真实校区在线服务或后台提醒已经过真机测试。
+| 目标 | Windows · PowerShell | macOS / Linux |
+| --- | --- | --- |
+| 构建可安装的调试包 | `.\gradlew.bat :app:assembleDebug` | `./gradlew :app:assembleDebug` |
+| 运行 JVM 与本地模拟接口测试 | `.\gradlew.bat -PlocalUnitOnly=true :app:testReleaseUnitTest` | `./gradlew -PlocalUnitOnly=true :app:testReleaseUnitTest` |
+
+调试包位于 **`app/build/outputs/apk/debug/app-debug.apk`**。也可以用 Android Studio 打开仓库根目录，选择手机或模拟器后点 **Run**。发布版用 `:app:assembleRelease` 构建后自行签名；包名为 `app.laundry.station`。如果手机上已有同包名但签名不同的版本，调试包不能直接覆盖它。
+
+<a name="handoff"></a>
+## 支付宝入口：不配置也能查状态
+
+开源版**不附带真实设备码**。默认仍能看状态、筛选和使用提醒，空闲卡上的「去海乐」沿用原入口。只有本地配置过、位于本校 2 号楼且**当前空闲**的洗衣机，才会显示「去支付宝洗衣」。
+
+<details>
+<summary><strong>维护自己的设备入口：核对、配置、构建</strong></summary>
+
+1. 用支付宝扫**机身码**，到服务方「设备信息」页核对营业点、机名和设备编号。不要按照片顺序绑定，不要填 IMEI；编号对不上就留空。
+2. 复制 [配置示例](local-devices.example.properties) 为仓库根目录的 `local-devices.properties`。每行格式为 `机号=设备UUID`，机号保留前导零（`01` 至 `05`）。只填写有权使用、已逐台核实的设备。
+3. 在仓库根目录运行下面两条命令，再重新构建 APK：
+
+```sh
+python -m pip install "qrcode[pil]"
+python tools/configure_devices.py
+```
+
+[配置脚本](tools/configure_devices.py) 在本机生成数据和设备二维码。Git 会忽略这些文件，**但用它们构建的 APK 会包含它们**，不要把该包当作无设备数据的公开版分发。点击入口后仍要在支付宝里核对机号、模式和金额。若未进对应设备页，直接扫机身码；洗衣小站不会代下单、扣款或启动机器。
+
+</details>
+
+## 数据、提醒与反馈
+
+- **定位不是必需权限。** 只有主动查找附近洗衣房时才使用大致位置；选择按编号添加无需定位。收藏、标记与偏好保存在本机，状态数据来自海乐生活。
+- **提醒不是预约。** 空位变化以平台最新状态为准，预计洗完时间不是保证。收不到提醒时先检查通知权限、蹲守是否仍在运行，以及系统是否限制了后台活动。
+- **反馈问题**时，可在 [Issues](https://github.com/moyy001/zaozhuang-laundry-station/issues) 说明 Android 版本、操作步骤，以及预期和实际看到的结果。请遮挡设备编号、IMEI、二维码和订单信息。
+
+## 二次开发与致谢
+
+从 [设备数据查询](app/src/main/java/com/jsnu/laundry/data/LaundryRepository.kt)、[列表排序与筛选](app/src/main/java/com/jsnu/laundry/viewmodel/LaundryViewModel.kt) 或 [设备卡片](app/src/main/java/com/jsnu/laundry/ui/DeviceCard.kt) 入手，可以分别修改「取哪些数据」「怎样排列」「每台机器显示什么」。
+
+本项目基于 [xm2284/jsnu-laundry-radar](https://github.com/xm2284/jsnu-laundry-radar/tree/4e0b3e603f2b00f60d57cf66511adbf04623b407) 二次开发，沿用 [MIT 许可证](LICENSE)。感谢上游作者。本项目不是校方、海乐生活或支付宝的官方客户端。
