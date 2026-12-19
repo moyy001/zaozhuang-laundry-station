@@ -2,17 +2,25 @@
 <title id="title">洗衣小站 · Laundry Station</title>
 <desc id="desc">出门前，看一眼洗衣机。浅米色底上，一台薄荷绿的滚筒洗衣机与二号楼楼牌相邻。</desc>
 <defs>
-  <pattern id="windows" x="0" y="0" width="34" height="49" patternUnits="userSpaceOnUse">
-    <rect x="6" y="7" width="14" height="18" rx="2" fill="#B9D5C8"/>
-  </pattern>
   <clipPath id="frame"><rect width="1200" height="354" rx="22"/></clipPath>
-  <clipPath id="glass"><circle cx="995" cy="199" r="43"/></clipPath>
 </defs>
 <g clip-path="url(#frame)">
 <rect width="1200" height="354" fill="#F5F5E9"/>
 <path d="M687 0H1200V354H599Z" fill="#E4EEDD"/>
 <path d="M750 302V126L849 96L934 115V302" fill="#CFE1D1"/>
-<path d="M750 126L849 96V302H750Z" fill="url(#windows)"/>
+<path d="M762 141 l12 -3 v14 l-12 3z" fill="#B2D0BF"/>
+<path d="M762 179 l12 -3 v14 l-12 3z" fill="#B2D0BF"/>
+<path d="M762 217 l12 -3 v14 l-12 3z" fill="#B2D0BF"/>
+<path d="M762 255 l12 -3 v14 l-12 3z" fill="#B2D0BF"/>
+<path d="M790 135 l12 -3 v14 l-12 3z" fill="#B2D0BF"/>
+<path d="M790 173 l12 -3 v14 l-12 3z" fill="#B2D0BF"/>
+<path d="M790 211 l12 -3 v14 l-12 3z" fill="#B2D0BF"/>
+<path d="M790 249 l12 -3 v14 l-12 3z" fill="#B2D0BF"/>
+<path d="M818 129 l12 -3 v14 l-12 3z" fill="#B2D0BF"/>
+<path d="M818 167 l12 -3 v14 l-12 3z" fill="#B2D0BF"/>
+<path d="M818 205 l12 -3 v14 l-12 3z" fill="#B2D0BF"/>
+<path d="M818 243 l12 -3 v14 l-12 3z" fill="#B2D0BF"/>
+
 <path d="M849 96L934 115V302H849Z" fill="#C1D9CA"/>
 <!-- Station label and route mark -->
 <path d="M60 53h8v8h-8zm0 9h8v4h-8z" fill="#0F8370"/>
@@ -38,9 +46,9 @@
 <circle cx="1046" cy="106" r="4" fill="#549B79"/>
 <circle cx="995" cy="199" r="56" fill="#ADD8C3" stroke="#255D52" stroke-width="3"/>
 <circle cx="995" cy="199" r="45" fill="#164F48" stroke="#3D7B6A" stroke-width="2"/>
-<g clip-path="url(#glass)">
-  <path d="M944 203Q960 186 979 201T1015 209Q1030 201 1042 204V247H944Z" fill="#56BFA5"/>
-  <path d="M945 216Q968 201 990 216T1042 213V247H944Z" fill="#87DEC0"/>
+<g>
+  <path d="M952.58 206Q968 190 982 201T1013 209Q1025 202 1037.42 206A43 43 0 0 1 952.58 206Z" fill="#56BFA5"/>
+  <path d="M955.5 216Q971 206 989 216T1034.5 216A43 43 0 0 1 955.5 216Z" fill="#87DEC0"/>
   <path d="M965 185q7-14 23-18" fill="none" stroke="#E4F4DF" stroke-width="4" stroke-linecap="round"/>
   <circle cx="1019" cy="181" r="3.5" fill="#ADDBCA"/>
 </g>
