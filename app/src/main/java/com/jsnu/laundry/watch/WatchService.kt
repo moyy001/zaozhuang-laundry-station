@@ -193,7 +193,7 @@ class WatchService : Service() {
 
     /**
      * 处理「标记已用·洗衣中」追踪：
-     * - 仍在洗：每分钟实时刷新一条「洗衣中·预计 HH:mm·还剩 N 分钟」静默通知（带定闹钟/去海乐）
+     * - 仍在洗：每分钟实时刷新一条「洗衣中·预计 HH:mm·还剩 N 分钟」静默通知（带定闹钟）
      * - 刚变空闲（洗完）：发高优先级取衣提醒，撤掉进行中通知，并自动取消该机器的追踪
      */
     @android.annotation.SuppressLint("MissingPermission")

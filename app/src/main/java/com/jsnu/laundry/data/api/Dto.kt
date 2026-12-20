@@ -33,6 +33,7 @@ data class DeviceDto(
     @SerialName("finishTime") val finishTime: String? = null,
     /** 00 洗衣机 / 01 洗鞋机 / 02 烘干机 */
     @SerialName("categoryCode") val categoryCode: String? = null,
+    val imei: String? = null,
 )
 
 /** 设备详情请求体 */

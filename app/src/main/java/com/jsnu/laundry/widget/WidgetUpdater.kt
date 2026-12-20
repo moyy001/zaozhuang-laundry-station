@@ -66,7 +66,10 @@ object WidgetUpdater {
         // 三个按钮：刷新 / 蹲守 / 去海乐（全部用 getActivity，ColorOS 上比 Broadcast 可靠）
         rv.setOnClickPendingIntent(R.id.widget_btn_refresh, activityPi(context, 8002, MainActivity.ACTION_REFRESH))
         rv.setOnClickPendingIntent(R.id.widget_btn_watch, activityPi(context, 8003, MainActivity.ACTION_TOGGLE_WATCH))
-        rv.setOnClickPendingIntent(R.id.widget_btn_haier, activityPi(context, 8004, MainActivity.ACTION_LAUNCH_HAIER))
+        rv.setViewVisibility(R.id.widget_btn_haier, if (state.idle > 0) android.view.View.VISIBLE else android.view.View.GONE)
+        if (state.idle > 0) {
+            rv.setOnClickPendingIntent(R.id.widget_btn_haier, activityPi(context, 8004, MainActivity.ACTION_LAUNCH_HAIER))
+        }
         return rv
     }
 
@@ -128,9 +131,8 @@ object WidgetUpdater {
                 rv.setChronometer(R.id.widget_tracking_countdown, SystemClock.elapsedRealtime(), "已完成", false)
                 rv.setChronometerCountDown(R.id.widget_tracking_countdown, false)
             }
-            // 按钮：定闹钟 / 去海乐 / 取消追踪
+            // 追踪中的机器只保留闹钟和取消追踪。
             rv.setOnClickPendingIntent(R.id.widget_tracking_btn_alarm, activityPi(context, 8101, MainActivity.ACTION_WIDGET_ALARM))
-            rv.setOnClickPendingIntent(R.id.widget_tracking_btn_haier, activityPi(context, 8102, MainActivity.ACTION_LAUNCH_HAIER))
             rv.setOnClickPendingIntent(R.id.widget_tracking_btn_cancel, activityPi(context, 8103, MainActivity.ACTION_CANCEL_TRACK))
         } else {
             // 无追踪：显示空状态，隐藏按钮栏

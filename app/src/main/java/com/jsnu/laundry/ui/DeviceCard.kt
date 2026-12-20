@@ -1,8 +1,8 @@
 package com.jsnu.laundry.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.NotificationsNone
 import androidx.compose.material.icons.filled.Star
@@ -54,6 +55,9 @@ fun DeviceCard(
     positionId: Long = 0L,
     onFav: () -> Unit,
     onTracked: () -> Unit,
+    onShowInfo: (() -> Unit)? = null,
+    fresh: Boolean = true,
+    localEntries: Map<String, String> = emptyMap(),
 ) {
     val context = LocalContext.current
     val status = device.bizStatus
@@ -89,7 +93,10 @@ fun DeviceCard(
             )
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                val details = if (onShowInfo == null) Modifier else Modifier.clickable(
+                    onClickLabel = "查看设备信息", onClick = onShowInfo,
+                )
+                Row(modifier = details, verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         Icons.Outlined.LocalLaundryService,
                         contentDescription = null,
@@ -99,11 +106,16 @@ fun DeviceCard(
                     Spacer(Modifier.width(4.dp))
                     Text(
                         device.name,
+                        modifier = Modifier.weight(1f, fill = false),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
+                    if (onShowInfo != null) {
+                        Icon(Icons.Filled.ArrowDropDown, "设备信息", Modifier.size(22.dp),
+                            tint = MaterialTheme.colorScheme.primary)
+                    }
                     // 普通洗衣机不重复标注，仅洗鞋机/烘干机显示类型
                     if (device.category != DeviceCategory.WASHER) {
                         Spacer(Modifier.width(6.dp))
@@ -132,7 +144,11 @@ fun DeviceCard(
                     if (status != BizStatus.FAULT && status != BizStatus.UNKNOWN) {
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            if (tracked && device.state == 2) "我在用 · 洗完提醒取衣" else waitText(status, waitMinutes),
+                            when {
+                                tracked && device.state == 2 -> "我在用 · 洗完提醒取衣"
+                                !fresh && status == BizStatus.IDLE -> "上次空闲，请刷新"
+                                else -> waitText(status, waitMinutes)
+                            },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -187,7 +203,9 @@ fun DeviceCard(
                     }
                 }
                 Spacer(Modifier.height(4.dp))
-                ActionButtons(context, device, status, waitMinutes, positionId)
+                if (fresh || status != BizStatus.IDLE) {
+                    ActionButtons(context, device, positionId, localEntries)
+                }
             }
         }
     }
@@ -202,49 +220,26 @@ private fun hhmm(finishTime: String): String = runCatching {
 private fun ActionButtons(
     context: android.content.Context,
     device: Device,
-    status: BizStatus,
-    waitMinutes: Int?,
     positionId: Long,
+    localEntries: Map<String, String>,
 ) {
-    val entries = androidx.compose.runtime.remember(context.assets) {
-        val config = java.util.Properties()
-        try {
-            context.assets.open("local-wash/entries.properties").bufferedReader(Charsets.UTF_8).use { config.load(it) }
-        } catch (_: java.io.IOException) { config.clear() }
-        config.stringPropertyNames().associateWith { config.getProperty(it) }
-    }
-    val washUrl = BuildingTwoWash.entry(positionId, device, entries)
-    if (washUrl != null) {
-        BuildingTwoWashDialog(device.name, washUrl)
-        return
-    }
-    when (status) {
+    // 可预约的是下一轮；机器本轮仍被占用。只有空闲分支可以打开洗衣入口。
+    when (val status = device.bizStatus) {
         BizStatus.IDLE -> {
-            SmallButton("去海乐", primary = true) {
-                LaunchHaierHelper.launch(context)
+            val washUrl = BuildingTwoWash.entry(positionId, device, localEntries)
+            if (washUrl != null) {
+                BuildingTwoWashDialog(device.name, washUrl)
+            } else {
+                SmallButton("去海乐", primary = true) { LaunchHaierHelper.launch(context) }
             }
         }
-        BizStatus.RESERVABLE -> {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                SmallButton("定闹钟", primary = false) {
-                    AlarmHelper.createAlarm(context, device.finishTime, "${device.name} · 可约")
-                }
-                SmallButton("去海乐", primary = true) {
-                    LaunchHaierHelper.launch(context)
-                }
+        BizStatus.RESERVABLE, BizStatus.TAKEN, BizStatus.LOCKED -> {
+            SmallButton("定闹钟", primary = false) {
+                val label = if (status == BizStatus.RESERVABLE) "可约" else "洗完"
+                AlarmHelper.createAlarm(context, device.finishTime, "${device.name} · $label")
             }
         }
-        BizStatus.TAKEN, BizStatus.LOCKED -> {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                SmallButton("定闹钟", primary = false) {
-                    AlarmHelper.createAlarm(context, device.finishTime, "${device.name} · 洗完")
-                }
-                SmallButton("去海乐", primary = true) {
-                    LaunchHaierHelper.launch(context)
-                }
-            }
-        }
-        else -> {}
+        BizStatus.FAULT, BizStatus.UNKNOWN -> Unit
     }
 }
 

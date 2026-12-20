@@ -51,6 +51,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -77,6 +78,32 @@ fun MainScreen(viewModel: LaundryViewModel) {
         return
     }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val assets = LocalContext.current.assets
+    val localEntries = remember(assets) {
+        // 公开包不含此文件。每个页面只读取一次，不在列表中逐台打开文件。
+        val entries = java.util.Properties()
+        try {
+            assets.open("local-wash/entries.properties").bufferedReader(Charsets.UTF_8).use { entries.load(it) }
+        } catch (_: java.io.IOException) {
+            entries.clear()
+        } catch (_: IllegalArgumentException) {
+            entries.clear()
+        }
+        entries.stringPropertyNames().associateWith { entries.getProperty(it) }
+    }
+    var infoId by remember(state.activePoint) { mutableStateOf<Long?>(null) }
+    val selectedId = infoId
+    if (selectedId != null) {
+        state.devices.firstOrNull { it.id == selectedId }?.let { current ->
+            DeviceInfoSheet(
+                device = current,
+                configuredId = BuildingTwoWash.configuredId(state.activePoint.positionId, current, localEntries),
+                point = state.activePoint,
+                fresh = state.error == null,
+                onDismiss = { infoId = null },
+            )
+        }
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -177,6 +204,9 @@ fun MainScreen(viewModel: LaundryViewModel) {
                                 waitMinutes = viewModel.waitMinutesOf(device),
                                 onFav = { viewModel.toggleFavourite(device.id) },
                                 onTracked = { viewModel.toggleTracked(device.id) },
+                                onShowInfo = { infoId = device.id },
+                                localEntries = localEntries,
+                                fresh = state.error == null,
                             )
                         }
                         if (state.filter != DeviceFilter.ALL && shown.isEmpty()) {

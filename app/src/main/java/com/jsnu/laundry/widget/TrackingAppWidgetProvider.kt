@@ -13,7 +13,7 @@ import kotlinx.coroutines.launch
 
 /**
  * 「洗衣中追踪」桌面卡片：显示被标记机器的实时倒计时、预计洗完时间，
- * 带定闹钟/去海乐/取消追踪按钮。Chronometer 由系统驱动，App 进程被杀也继续走时。
+ * 带定闹钟/取消追踪按钮。Chronometer 由系统驱动，App 进程被杀也继续走时。
  */
 class TrackingAppWidgetProvider : AppWidgetProvider() {
 

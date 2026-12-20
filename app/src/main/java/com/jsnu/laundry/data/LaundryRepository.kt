@@ -127,6 +127,8 @@ class LaundryRepository(private val api: HaierApi) {
             reserveState = reserveState,
             finishTime = finishTime,
             category = Device.categoryOf(categoryCode, name),
+            // UI 只需要尾号；不把完整 IMEI 保存在业务快照中。
+            imeiTail = imei?.trim()?.takeIf { s -> s.length == 15 && s.all { it in '0'..'9' } }?.takeLast(4),
         )
 
         /** 按"最快可用"排序：IDLE 视为等待 0，排在同级最前 */

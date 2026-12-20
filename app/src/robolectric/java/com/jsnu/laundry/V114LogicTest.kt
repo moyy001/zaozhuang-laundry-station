@@ -72,9 +72,8 @@ class V114LogicTest {
         assertEquals(NotifHelper.CHANNEL_WATCH, n.channelId) // 静默常驻渠道，每分钟更新不吵
         assertTrue(n.flags and Notification.FLAG_ONLY_ALERT_ONCE != 0)
         assertEquals(0, n.flags and Notification.FLAG_AUTO_CANCEL)
-        assertEquals(2, n.actions.size)
+        assertEquals(1, n.actions.size)
         assertEquals("定闹钟", n.actions[0].title)
-        assertEquals("去海乐", n.actions[1].title)
     }
 
     @Test

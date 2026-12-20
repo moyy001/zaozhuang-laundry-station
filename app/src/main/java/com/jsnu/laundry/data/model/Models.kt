@@ -32,6 +32,7 @@ data class Device(
     val reserveState: Int = -1,
     val finishTime: String? = null,
     val category: DeviceCategory = DeviceCategory.WASHER,
+    val imeiTail: String? = null,
 ) {
     val bizStatus: BizStatus get() = deriveBizStatus(state, enableReserve, reserveState)
 

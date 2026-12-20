@@ -43,13 +43,19 @@ class V113LogicTest {
     }
 
     @Test
-    fun `命中通知带定闹钟和去海乐两个按钮`() {
+    fun `仅空闲命中通知提供去海乐`() {
         val ctx = context()
         NotifHelper.ensureChannels(ctx)
         val n = NotifHelper.hitNotification(ctx, Device(id = 12L, name = "3号", state = 1))
         assertEquals(2, n.actions.size)
         assertEquals("定闹钟", n.actions[0].title)
         assertEquals("去海乐", n.actions[1].title)
+        for (state in listOf(2, 3, -1)) {
+            val busy = Device(id = 12L, name = "3号", state = state, enableReserve = true, reserveState = 1)
+            val notice = NotifHelper.hitNotification(ctx, busy)
+            assertEquals(listOf("定闹钟"), notice.actions.map { it.title.toString() })
+            assertFalse(notice.extras.getCharSequence("android.text").toString().contains("去海乐"))
+        }
     }
 
     @Test

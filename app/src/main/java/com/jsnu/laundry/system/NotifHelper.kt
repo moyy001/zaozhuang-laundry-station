@@ -137,7 +137,7 @@ object NotifHelper {
     }
 
     /**
-     * 蹲守命中通知：机器名 + 剩余时间 + 【定闹钟】【去海乐】。
+     * 蹲守命中通知：可定闹钟，只有空闲机提供【去海乐】。
      * 每台机器用各自的 PendingIntent 请求码（否则多台通知的按钮会互相覆盖）；
      * autoCancel=false：通知一直保留在通知栏（用户手动划除），符合「多条并排、只要有后台就一直在」。
      * sound=false 时通知静音（关闭提示音后仍会收到，只是不响）。
@@ -157,12 +157,11 @@ object NotifHelper {
 
         val rc = (device.id % 100000).toInt()
         val piAlarm = PendingIntent.getBroadcast(context, 3000 + rc, Intent(base).setAction(ACTION_ALARM), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        val piHaier = PendingIntent.getBroadcast(context, 4000 + rc, Intent(base).setAction(ACTION_HAIER), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val piOpen = PendingIntent.getBroadcast(context, 5000 + rc, Intent(base).setAction(ACTION_OPEN_APP), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
         val builder = NotificationCompat.Builder(context, CHANNEL_ALERT)
             .setContentTitle("${device.name} · ${device.bizStatus.label}")
-            .setContentText("$waitText · 点「去海乐」预约/支付")
+            .setContentText(waitText)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
@@ -171,7 +170,10 @@ object NotifHelper {
             .setContentIntent(piOpen)
             .setColor(Color.rgb(18, 165, 148))
             .addAction(0, "定闹钟", piAlarm)
-            .addAction(0, "去海乐", piHaier)
+        if (device.bizStatus == BizStatus.IDLE) {
+            val piHaier = PendingIntent.getBroadcast(context, 4000 + rc, Intent(base).setAction(ACTION_HAIER), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            builder.addAction(0, "去海乐", piHaier)
+        }
         if (!sound) builder.setSound(null)
         return builder.build()
     }
@@ -181,7 +183,6 @@ object NotifHelper {
         val base = Intent(context, WatchActionReceiver::class.java)
             .putExtra(EXTRA_DEVICE_NAME, device.name)
         val rc = (device.id % 100000).toInt()
-        val piHaier = PendingIntent.getBroadcast(context, 6000 + rc, Intent(base).setAction(ACTION_HAIER), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val piOpen = PendingIntent.getBroadcast(context, 7000 + rc, Intent(base).setAction(ACTION_OPEN_APP), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val builder = NotificationCompat.Builder(context, CHANNEL_ALERT)
             .setContentTitle("${device.name} 洗好了 🎉")
@@ -192,7 +193,10 @@ object NotifHelper {
             .setAutoCancel(false)
             .setContentIntent(piOpen)
             .setColor(Color.rgb(18, 165, 148))
-            .addAction(0, "去海乐", piHaier)
+        if (device.bizStatus == BizStatus.IDLE) {
+            val piHaier = PendingIntent.getBroadcast(context, 6000 + rc, Intent(base).setAction(ACTION_HAIER), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            builder.addAction(0, "去海乐", piHaier)
+        }
         if (!sound) builder.setSound(null)
         return builder.build()
     }
@@ -207,7 +211,7 @@ object NotifHelper {
 
     /**
      * 「标记已用·洗衣中」进行中通知：每分钟随轮询实时刷新预计完成时间/剩余分钟，
-     * 走静默常驻渠道 + setOnlyAlertOnce，更新时不反复响；真正响的是洗完那一刻。带【定闹钟】【去海乐】。
+     * 走静默常驻渠道 + setOnlyAlertOnce，更新时不反复响；真正响的是洗完那一刻。仅带【定闹钟】。
      */
     fun trackingNotification(context: Context, device: Device): Notification {
         val wait = WaitCalc.waitMinutes(device.finishTime)
@@ -217,7 +221,6 @@ object NotifHelper {
             .putExtra(EXTRA_WAIT_MIN, wait ?: 0)
         val rc = (device.id % 100000).toInt()
         val piAlarm = PendingIntent.getBroadcast(context, 10000 + rc, Intent(base).setAction(ACTION_ALARM), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        val piHaier = PendingIntent.getBroadcast(context, 11000 + rc, Intent(base).setAction(ACTION_HAIER), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val piOpen = PendingIntent.getBroadcast(context, 12000 + rc, Intent(base).setAction(ACTION_OPEN_APP), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         return NotificationCompat.Builder(context, CHANNEL_WATCH)
             .setContentTitle("${device.name} · 洗衣中")
@@ -231,7 +234,6 @@ object NotifHelper {
             .setContentIntent(piOpen)
             .setColor(Color.rgb(18, 165, 148))
             .addAction(0, "定闹钟", piAlarm)
-            .addAction(0, "去海乐", piHaier)
             .build()
     }
 

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 洗衣中追踪卡片：显示被标记机器的实时倒计时、预计洗完时间，带定闹钟/去海乐/取消按钮 -->
+<!-- 洗衣中追踪卡片：显示被标记机器的实时倒计时、预计洗完时间，带定闹钟/取消按钮 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_tracking_root"
     android:layout_width="match_parent"
@@ -97,7 +97,7 @@
         android:lineSpacingExtra="4dp"
         android:visibility="gone" />
 
-    <!-- 底部按钮：定闹钟 / 去海乐 / 取消追踪 -->
+    <!-- 底部按钮：定闹钟 / 取消追踪 -->
     <LinearLayout
         android:id="@+id/widget_tracking_btn_bar"
         android:layout_width="match_parent"
@@ -113,21 +113,6 @@
             android:layout_marginEnd="4dp"
             android:background="@drawable/widget_btn_bg"
             android:text="⏰ 定闹钟"
-            android:textColor="#FFFFFF"
-            android:textSize="11sp"
-            android:stateListAnimator="@null"
-            android:minWidth="0dp"
-            android:minHeight="0dp" />
-
-        <Button
-            android:id="@+id/widget_tracking_btn_haier"
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:layout_height="38dp"
-            android:layout_marginStart="4dp"
-            android:layout_marginEnd="4dp"
-            android:background="@drawable/widget_btn_bg"
-            android:text="去海乐"
             android:textColor="#FFFFFF"
             android:textSize="11sp"
             android:stateListAnimator="@null"

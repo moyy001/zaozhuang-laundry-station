@@ -32,4 +32,31 @@ class BuildingTwoWashTest {
         assertNull(BuildingTwoWash.entry(513L,d,keys))
         assertNull(BuildingTwoWash.entry(512L,d.copy(category=DeviceCategory.DRYER),keys))
     }
+
+    @Test fun runningMachinesHaveReadOnlyDetailsButNoWashEntry() {
+        val device = Device(name = "2号楼01", state = 2)
+        val uuid = "00000000-0000-4000-8000-000000000001"
+        val local = mapOf(device.name to uuid)
+        for (enabled in listOf(true, false)) for (reserve in listOf(-1, 0, 1)) {
+            val busy = device.copy(enableReserve = enabled, reserveState = reserve)
+            assertEquals(uuid, BuildingTwoWash.configuredId(512L, busy, local))
+            assertNull(BuildingTwoWash.entry(512L, busy, local))
+            assertNotNull(BuildingTwoWash.entry(512L, busy.copy(state = 1), local))
+        }
+        assertNull(BuildingTwoWash.configuredId(512L, device, emptyMap()))
+        assertNull(BuildingTwoWash.configuredId(513L, device, local))
+        assertNull(BuildingTwoWash.configuredId(512L, device.copy(category = DeviceCategory.SHOE), local))
+    }
+
+    @Test fun deviceModelKeepsOnlyValidatedImeiTail() {
+        with(com.jsnu.laundry.data.LaundryRepository) {
+            val synthetic = "0".repeat(11) + "1234"
+            val d = com.jsnu.laundry.data.api.DeviceDto(imei = synthetic)
+            assertEquals("1234", d.toModel().imeiTail)
+            assertFalse(d.toModel().toString().contains(synthetic))
+            for (bad in listOf(null, "", "abc", "1".repeat(14), "０".repeat(15))) {
+                assertNull(d.copy(imei = bad).toModel().imeiTail)
+            }
+        }
+    }
 }
