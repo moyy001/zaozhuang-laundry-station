@@ -63,13 +63,9 @@ object WidgetUpdater {
         // 点击卡片整体打开 App
         rv.setOnClickPendingIntent(R.id.widget_root, activityPi(context, 8001, null))
 
-        // 三个按钮：刷新 / 蹲守 / 去海乐（全部用 getActivity，ColorOS 上比 Broadcast 可靠）
+        // 两个按钮：刷新 / 蹲守（全部用 getActivity，ColorOS 上比 Broadcast 可靠）
         rv.setOnClickPendingIntent(R.id.widget_btn_refresh, activityPi(context, 8002, MainActivity.ACTION_REFRESH))
         rv.setOnClickPendingIntent(R.id.widget_btn_watch, activityPi(context, 8003, MainActivity.ACTION_TOGGLE_WATCH))
-        rv.setViewVisibility(R.id.widget_btn_haier, if (state.idle > 0) android.view.View.VISIBLE else android.view.View.GONE)
-        if (state.idle > 0) {
-            rv.setOnClickPendingIntent(R.id.widget_btn_haier, activityPi(context, 8004, MainActivity.ACTION_LAUNCH_HAIER))
-        }
         return rv
     }
 

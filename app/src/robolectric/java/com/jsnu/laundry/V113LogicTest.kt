@@ -5,7 +5,6 @@ import androidx.test.core.app.ApplicationProvider
 import com.jsnu.laundry.data.model.BizStatus
 import com.jsnu.laundry.data.model.Device
 import com.jsnu.laundry.data.model.DeviceCategory
-import com.jsnu.laundry.system.LaunchHaierHelper
 import com.jsnu.laundry.system.NotifHelper
 import com.jsnu.laundry.widget.WidgetUiState
 import com.jsnu.laundry.widget.WidgetUpdater
@@ -19,7 +18,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** v1.1.3 回归：旧版逐台持久通知、通知按钮按设备区分、原生小组件统计、海乐包名 */
+/** v1.1.3 回归：旧版逐台持久通知、通知按钮按设备区分、原生小组件统计、通知操作 */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = android.app.Application::class)
 class V113LogicTest {
@@ -43,13 +42,12 @@ class V113LogicTest {
     }
 
     @Test
-    fun `仅空闲命中通知提供去海乐`() {
+    fun `所有命中通知都只提供定闹钟`() {
         val ctx = context()
         NotifHelper.ensureChannels(ctx)
         val n = NotifHelper.hitNotification(ctx, Device(id = 12L, name = "3号", state = 1))
-        assertEquals(2, n.actions.size)
+        assertEquals(1, n.actions.size)
         assertEquals("定闹钟", n.actions[0].title)
-        assertEquals("去海乐", n.actions[1].title)
         for (state in listOf(2, 3, -1)) {
             val busy = Device(id = 12L, name = "3号", state = state, enableReserve = true, reserveState = 1)
             val notice = NotifHelper.hitNotification(ctx, busy)
@@ -66,7 +64,7 @@ class V113LogicTest {
         val b = NotifHelper.hitNotification(ctx, Device(id = 202L, name = "B", state = 1))
         // 旧实现固定 requestCode 会导致两台机器的按钮指向同一个 PendingIntent
         assertNotEquals(a.actions[0].actionIntent, b.actions[0].actionIntent)
-        assertNotEquals(a.actions[1].actionIntent, b.actions[1].actionIntent)
+        assertNotEquals(a.contentIntent, b.contentIntent)
     }
 
     @Test
@@ -87,9 +85,14 @@ class V113LogicTest {
     }
 
     @Test
-    fun `海乐首选包名为官方com_yunshang_haile_life`() {
-        // 联网核实：海乐生活用户端官方包名
-        assertTrue(LaunchHaierHelper.candidatePackages().first() == "com.yunshang.haile_life")
+    fun `洗完提醒保留正文点击但没有跳转按钮`() {
+        val ctx = context()
+        NotifHelper.ensureChannels(ctx)
+        for (state in listOf(1, 2)) {
+            val notice = NotifHelper.finishNotification(ctx, Device(id = 7, name = "7号", state = state))
+            assertNotNull(notice.contentIntent)
+            assertTrue(notice.actions.isNullOrEmpty())
+        }
     }
 
     @Test
@@ -130,7 +133,9 @@ class V113LogicTest {
         assertNotNull(view.findViewById(com.jsnu.laundry.R.id.widget_fault_num))
         assertNotNull(view.findViewById(com.jsnu.laundry.R.id.widget_btn_refresh))
         assertNotNull(view.findViewById(com.jsnu.laundry.R.id.widget_btn_watch))
-        assertNotNull(view.findViewById(com.jsnu.laundry.R.id.widget_btn_haier))
+        val buttons = arrayListOf<android.view.View>()
+        view.findViewsWithText(buttons, "去海乐", android.view.View.FIND_VIEWS_WITH_TEXT)
+        assertTrue(buttons.isEmpty())
         // render 在无桌面实例时也不应抛异常
         WidgetUpdater.render(ctx, WidgetUiState("二组团4楼", 2, 1, 0, "现在"))
     }

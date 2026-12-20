@@ -14,7 +14,6 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jsnu.laundry.system.AlarmHelper
-import com.jsnu.laundry.system.LaunchHaierHelper
 import com.jsnu.laundry.ui.MainScreen
 import com.jsnu.laundry.ui.StationPicker
 import androidx.compose.runtime.LaunchedEffect
@@ -72,10 +71,6 @@ class MainActivity : ComponentActivity() {
         when (action) {
             ACTION_REFRESH -> viewModel.manualRefresh()
             ACTION_TOGGLE_WATCH -> viewModel.toggleWatch()
-            ACTION_LAUNCH_HAIER -> {
-                LaunchHaierHelper.launch(this)
-                finish()
-            }
             ACTION_WIDGET_ALARM -> {
                 val tracked = viewModel.uiState.value.pref.trackedIds
                 val device = viewModel.uiState.value.devices.firstOrNull { it.id in tracked }
@@ -106,7 +101,6 @@ class MainActivity : ComponentActivity() {
         const val EXTRA_WIDGET_ACTION = "widget_action"
         const val ACTION_REFRESH = "refresh"
         const val ACTION_TOGGLE_WATCH = "toggle_watch"
-        const val ACTION_LAUNCH_HAIER = "launch_haier"
         const val ACTION_WIDGET_ALARM = "widget_alarm"
         const val ACTION_CANCEL_TRACK = "cancel_track"
     }

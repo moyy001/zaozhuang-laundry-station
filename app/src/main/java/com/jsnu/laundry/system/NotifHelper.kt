@@ -31,7 +31,6 @@ object NotifHelper {
     private val LEGACY_CHANNELS = listOf("watch_status", "watch_alert")
 
     const val ACTION_ALARM = "app.laundry.station.action.WATCH_NOTIFY_ALARM"
-    const val ACTION_HAIER = "app.laundry.station.action.WATCH_NOTIFY_HAIER"
     const val ACTION_OPEN_APP = "app.laundry.station.action.WATCH_NOTIFY_OPEN"
 
     const val EXTRA_DEVICE_NAME = "extra_device_name"
@@ -137,7 +136,7 @@ object NotifHelper {
     }
 
     /**
-     * 蹲守命中通知：可定闹钟，只有空闲机提供【去海乐】。
+     * 蹲守命中通知：保留定闹钟，点击正文回到本应用。
      * 每台机器用各自的 PendingIntent 请求码（否则多台通知的按钮会互相覆盖）；
      * autoCancel=false：通知一直保留在通知栏（用户手动划除），符合「多条并排、只要有后台就一直在」。
      * sound=false 时通知静音（关闭提示音后仍会收到，只是不响）。
@@ -170,10 +169,6 @@ object NotifHelper {
             .setContentIntent(piOpen)
             .setColor(Color.rgb(18, 165, 148))
             .addAction(0, "定闹钟", piAlarm)
-        if (device.bizStatus == BizStatus.IDLE) {
-            val piHaier = PendingIntent.getBroadcast(context, 4000 + rc, Intent(base).setAction(ACTION_HAIER), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-            builder.addAction(0, "去海乐", piHaier)
-        }
         if (!sound) builder.setSound(null)
         return builder.build()
     }
@@ -193,10 +188,6 @@ object NotifHelper {
             .setAutoCancel(false)
             .setContentIntent(piOpen)
             .setColor(Color.rgb(18, 165, 148))
-        if (device.bizStatus == BizStatus.IDLE) {
-            val piHaier = PendingIntent.getBroadcast(context, 6000 + rc, Intent(base).setAction(ACTION_HAIER), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-            builder.addAction(0, "去海乐", piHaier)
-        }
         if (!sound) builder.setSound(null)
         return builder.build()
     }

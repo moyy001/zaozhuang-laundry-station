@@ -15,22 +15,6 @@
     <!-- 桌面快捷方式/小组件：部分国产 ROM（OPPO/ColorOS、小米）需此权限才能在桌面添加卡片 -->
     <uses-permission android:name="com.android.launcher.permission.INSTALL_SHORTCUT" />
 
-    <!-- Android 11+（API30+）包可见性：不声明则 getLaunchIntentForPackage/getPackageInfo 对其他 App 返回空，
-         会误判海乐「未安装」而跳应用商店 -->
-    <queries>
-        <package android:name="com.yunshang.haile_life" />
-        <package android:name="com.yunshang.haileshenghuo" />
-        <package android:name="com.yunshang.campuswashingbusiness" />
-        <intent>
-            <action android:name="android.intent.action.MAIN" />
-            <category android:name="android.intent.category.LAUNCHER" />
-        </intent>
-        <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <data android:scheme="market" />
-        </intent>
-    </queries>
-
     <application
         android:name=".LaundryApp"
         android:allowBackup="false"
@@ -70,7 +54,6 @@
             android:exported="false">
             <intent-filter>
                 <action android:name="app.laundry.station.action.WATCH_NOTIFY_ALARM" />
-                <action android:name="app.laundry.station.action.WATCH_NOTIFY_HAIER" />
                 <action android:name="app.laundry.station.action.WATCH_NOTIFY_COPY" />
             </intent-filter>
         </receiver>

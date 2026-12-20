@@ -18,13 +18,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.NotificationsNone
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material.icons.outlined.LocalLaundryService
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -42,24 +37,20 @@ import com.jsnu.laundry.data.model.BizStatus
 import com.jsnu.laundry.data.model.Device
 import com.jsnu.laundry.data.model.DeviceCategory
 import com.jsnu.laundry.system.AlarmHelper
-import com.jsnu.laundry.system.LaunchHaierHelper
 import com.jsnu.laundry.ui.theme.StatusColors
 
 /** 单台机器卡片 */
 @Composable
 fun DeviceCard(
     device: Device,
-    favourite: Boolean,
     tracked: Boolean,
     waitMinutes: Int?,
     positionId: Long = 0L,
-    onFav: () -> Unit,
     onTracked: () -> Unit,
     onShowInfo: (() -> Unit)? = null,
     fresh: Boolean = true,
     localEntries: Map<String, String> = emptyMap(),
 ) {
-    val context = LocalContext.current
     val status = device.bizStatus
     val rawColor = statusColor(status)
     val highlighted = status == BizStatus.RESERVABLE
@@ -169,42 +160,32 @@ fun DeviceCard(
                 }
             }
             Column(horizontalAlignment = Alignment.End) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (canTrack) {
-                        // 明确的「标记已用 / 洗衣中」文字按钮，再点一次即取消（误触可删除）
-                        TextButton(
-                            onClick = onTracked,
-                            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 0.dp),
-                        ) {
-                            Icon(
-                                if (tracked) Icons.Filled.NotificationsActive else Icons.Filled.NotificationsNone,
-                                contentDescription = if (tracked) "洗衣中，点此取消追踪" else "标记为已用，洗完提醒取衣",
-                                tint = if (tracked) MaterialTheme.colorScheme.primary
-                                else MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(16.dp),
-                            )
-                            Spacer(Modifier.width(3.dp))
-                            Text(
-                                if (tracked) "洗衣中" else "标记已用",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = if (tracked) MaterialTheme.colorScheme.primary
-                                else MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontWeight = if (tracked) FontWeight.Bold else FontWeight.Normal,
-                            )
-                        }
-                    }
-                    IconButton(onClick = onFav, modifier = Modifier.size(30.dp)) {
+                if (canTrack) {
+                    // 明确的「标记已用 / 洗衣中」文字按钮，再点一次即取消（误触可删除）
+                    TextButton(
+                        onClick = onTracked,
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                    ) {
                         Icon(
-                            if (favourite) Icons.Filled.Star else Icons.Filled.StarBorder,
-                            contentDescription = "收藏",
-                            tint = if (favourite) Color(0xFFFFB020) else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(20.dp),
+                            if (tracked) Icons.Filled.NotificationsActive else Icons.Filled.NotificationsNone,
+                            contentDescription = if (tracked) "洗衣中，点此取消追踪" else "标记为已用，洗完提醒取衣",
+                            tint = if (tracked) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Spacer(Modifier.width(3.dp))
+                        Text(
+                            if (tracked) "洗衣中" else "标记已用",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (tracked) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontWeight = if (tracked) FontWeight.Bold else FontWeight.Normal,
                         )
                     }
+                    Spacer(Modifier.height(4.dp))
                 }
-                Spacer(Modifier.height(4.dp))
                 if (fresh || status != BizStatus.IDLE) {
-                    ActionButtons(context, device, positionId, localEntries)
+                    ActionButtons(device, positionId, localEntries)
                 }
             }
         }
@@ -218,53 +199,32 @@ private fun hhmm(finishTime: String): String = runCatching {
 
 @Composable
 private fun ActionButtons(
-    context: android.content.Context,
     device: Device,
     positionId: Long,
     localEntries: Map<String, String>,
 ) {
-    // 可预约的是下一轮；机器本轮仍被占用。只有空闲分支可以打开洗衣入口。
+    // 只显示已核对的空闲机专属入口；未匹配的设备不提供通用跳转。
     when (val status = device.bizStatus) {
         BizStatus.IDLE -> {
             val washUrl = BuildingTwoWash.entry(positionId, device, localEntries)
             if (washUrl != null) {
                 BuildingTwoWashDialog(device.name, washUrl)
-            } else {
-                SmallButton("去海乐", primary = true) { LaunchHaierHelper.launch(context) }
             }
         }
         BizStatus.RESERVABLE, BizStatus.TAKEN, BizStatus.LOCKED -> {
-            SmallButton("定闹钟", primary = false) {
-                val label = if (status == BizStatus.RESERVABLE) "可约" else "洗完"
-                AlarmHelper.createAlarm(context, device.finishTime, "${device.name} · $label")
+            val context = LocalContext.current
+            OutlinedButton(
+                onClick = {
+                    val label = if (status == BizStatus.RESERVABLE) "可约" else "洗完"
+                    AlarmHelper.createAlarm(context, device.finishTime, "${device.name} · $label")
+                },
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                shape = RoundedCornerShape(8.dp),
+            ) {
+                Text("定闹钟", style = MaterialTheme.typography.labelMedium)
             }
         }
         BizStatus.FAULT, BizStatus.UNKNOWN -> Unit
-    }
-}
-
-@Composable
-private fun SmallButton(text: String, primary: Boolean, onClick: () -> Unit) {
-    if (primary) {
-        Button(
-            onClick = onClick,
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-            ),
-            shape = RoundedCornerShape(8.dp),
-        ) {
-            Text(text, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
-        }
-    } else {
-        OutlinedButton(
-            onClick = onClick,
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-            shape = RoundedCornerShape(8.dp),
-        ) {
-            Text(text, style = MaterialTheme.typography.labelMedium)
-        }
     }
 }
 

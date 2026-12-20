@@ -5,10 +5,9 @@ import android.content.Context
 import android.content.Intent
 import com.jsnu.laundry.MainActivity
 import com.jsnu.laundry.system.AlarmHelper
-import com.jsnu.laundry.system.LaunchHaierHelper
 import com.jsnu.laundry.system.NotifHelper
 
-/** 通知上的按钮：定闹钟 / 去海乐 / 打开 App（复制按钮已按用户要求移除） */
+/** 通知操作：定闹钟，或点击正文回到洗衣小站。 */
 class WatchActionReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -22,9 +21,6 @@ class WatchActionReceiver : BroadcastReceiver() {
                 } else {
                     AlarmHelper.createAlarm(context, finish, "$name · 洗完提醒")
                 }
-            }
-            NotifHelper.ACTION_HAIER -> {
-                LaunchHaierHelper.launch(context)
             }
             NotifHelper.ACTION_OPEN_APP -> {
                 runCatching {

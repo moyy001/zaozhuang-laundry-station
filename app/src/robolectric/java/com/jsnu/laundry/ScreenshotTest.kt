@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -81,6 +82,30 @@ class ScreenshotTest {
     )
 
     @Test
+    fun `设备卡不显示海乐跳转和收藏星标_保留设备信息与闹钟`() {
+        composeRule.setContent {
+            JSNULaundryTheme {
+                Column {
+                    DeviceCard(
+                        device = fakeDevices[0], tracked = false, waitMinutes = 0,
+                        onTracked = {}, onShowInfo = {},
+                    )
+                    DeviceCard(
+                        device = fakeDevices[1], tracked = false, waitMinutes = 30,
+                        onTracked = {},
+                    )
+                }
+            }
+        }
+        composeRule.onNodeWithText("去海乐").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("收藏", useUnmergedTree = true).assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("设备信息", useUnmergedTree = true).assertExists()
+        composeRule.onNodeWithText("标记已用").assertExists()
+        composeRule.onNodeWithText("定闹钟").assertExists()
+        composeRule.onNodeWithText("去支付宝洗衣").assertDoesNotExist()
+    }
+
+    @Test
     fun `主界面预览`() {
         val state = uiState()
         composeRule.setContent {
@@ -97,10 +122,8 @@ class ScreenshotTest {
                     fakeDevices.forEach { d ->
                         DeviceCard(
                             device = d,
-                            favourite = d.id in state.pref.favouriteIds,
                             tracked = d.id in state.pref.trackedIds,
                             waitMinutes = com.jsnu.laundry.data.model.WaitCalc.waitMinutes(d.finishTime),
-                            onFav = {},
                             onTracked = {},
                         )
                     }
@@ -121,10 +144,8 @@ class ScreenshotTest {
                     fakeDevices.take(2).forEach { d ->
                         DeviceCard(
                             device = d,
-                            favourite = false,
                             tracked = d.id in state.pref.trackedIds,
                             waitMinutes = com.jsnu.laundry.data.model.WaitCalc.waitMinutes(d.finishTime),
-                            onFav = {},
                             onTracked = {},
                         )
                     }
@@ -195,10 +216,8 @@ class ScreenshotTest {
                     fakeDevices.take(3).forEach { d ->
                         DeviceCard(
                             device = d,
-                            favourite = d.id in state.pref.favouriteIds,
                             tracked = d.id in state.pref.trackedIds,
                             waitMinutes = com.jsnu.laundry.data.model.WaitCalc.waitMinutes(d.finishTime),
-                            onFav = {},
                             onTracked = {},
                         )
                     }

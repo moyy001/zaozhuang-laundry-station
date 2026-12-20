@@ -199,10 +199,8 @@ fun MainScreen(viewModel: LaundryViewModel) {
                             DeviceCard(
                                 device = device,
                                 positionId = state.activePoint.positionId,
-                                favourite = device.id in state.pref.favouriteIds,
                                 tracked = device.id in state.pref.trackedIds,
                                 waitMinutes = viewModel.waitMinutesOf(device),
-                                onFav = { viewModel.toggleFavourite(device.id) },
                                 onTracked = { viewModel.toggleTracked(device.id) },
                                 onShowInfo = { infoId = device.id },
                                 localEntries = localEntries,
